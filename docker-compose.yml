@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: delivery_opt_db
+    environment:
+      POSTGRES_DB: delivery_opt
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d delivery_opt"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [delivery_network]
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: delivery_opt_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@delivery-opt.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./scripts/pgadmin-servers.json:/pgadmin4/servers.json
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [delivery_network]
+
+  redis:
+    image: redis:7-alpine
+    container_name: vrp-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    networks: [delivery_network]
+
+  jsprit-service:
+    build:
+      context: ./jsprit-service
+      dockerfile: Dockerfile
+    container_name: vrp-jsprit-service
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: -Xmx4g -Xms1g
+      SERVER_PORT: 8080
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v1/vrp/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks: [delivery_network]
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  redis_data:
+
+networks:
+  delivery_network:
+    driver: bridge

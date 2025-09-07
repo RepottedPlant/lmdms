@@ -1,0 +1,117 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtualenv
+venv/
+env/
+ENV/
+.venv/
+
+# Tooling / Tests
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+.mypy_cache/
+pip-wheel-metadata/
+
+# ---------- Node / JS / Next.js ----------
+node_modules/
+.next/
+out/
+dist/
+build/
+.npm/
+.pnpm-store/
+.yarn/
+.turbo/
+.vite/
+.eslintcache
+.vercel/
+
+# ---------- IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------- Logs / DB (local) ----------
+*.log
+*.db
+*.sqlite3
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- OS junk ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---------- Temp ----------
+*.tmp
+*.temp
+temp/
+tmp/
+
+
+# ---------- Secrets ----------
+.env
+.env.*
+config/secrets.json
+
+# ---------- Routing engines (HUGE) ----------
+routes_cache/
+osrm_data/
+graphhopper_data/
+*.osrm*
+*.osm.pbf
+graph-cache/
+*.gh
+
+# ---------- Docker volumes (adjust if used) ----------
+pgdata/
+redis-data/
+
+# ---------- Data ----------
+# Ignore everything under data/, but whitelist specific processed CSVs
+data/**
+data/**/*.shp
+data/**/*.shx
+data/**/*.dbf
+data/**/*.prj
+data/**/*.cpg
+data/**/*.qpj
+data/**/*.gpkg
+data/**/*.geojson
+
+
+# Re-allow the path segments leading to whitelisted files (escape the space)
+!data/
+!data/datasets/
+!data/datasets/LaDe-D\ processed/
+!data/datasets/LaDe-D\ processed/jilin_processed.csv
+!data/datasets/LaDe-D\ processed/yantai_processed.csv
+
+# Keep empty dirs via placeholders if you want structure without content
+!data/**/.gitkeep
